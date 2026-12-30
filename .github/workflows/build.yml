@@ -1,0 +1,27 @@
+name: build
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 6.0.x
+      - run: dotnet restore GillaMenu.csproj
+      - run: dotnet build GillaMenu.csproj -c Release --no-restore
+      - run: cp bin/Release/GillaMenu.dll ./GillaMenu.dll
+      - uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: build
+          file_pattern: GillaMenu.dll
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GillaMenu
+          path: bin/Release/GillaMenu.dll
